@@ -1,0 +1,146 @@
+/* Colours taken from the two thumbnails, split 60 / 30 / 10 */
+:root {
+  /* 60%: dusk lavender sky (details section) */
+  --main: #ece6f4;
+  --main-text: #2b1810;
+  --main-muted: #5e4b55;
+  --main-line: #cfc3dd;
+  /* 30%: Jaipur pink walls (credits band) */
+  --second: #b2684e;
+  --second-text: #fff4ee;
+  --second-muted: #fbdccf;
+  /* 10%: kite yellow (main buttons only) */
+  --loud: #f5b731;
+  --loud-hover: #ffc853;
+  --on-loud: #2b1810;
+  /* Deep rooftop brown, used only to keep hero text readable */
+  --shade: 61, 34, 24;
+
+  /* The only four font sizes */
+  --fs-display: clamp(52px, 6vw, 84px);
+  --fs-l: 24px;
+  --fs-m: 16px;
+  --fs-s: 13px;
+
+  --display: 'Baloo 2', 'Trebuchet MS', sans-serif;
+  --body: 'Instrument Sans', system-ui, sans-serif;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; min-width: 0; }
+html, body { margin: 0; height: 100%; background: rgb(var(--shade)); }
+body { color: var(--main-text); font: var(--fs-m) / 1.6 var(--body); -webkit-font-smoothing: antialiased; overflow: hidden; }
+h1, h2, h3, p { margin: 0; }
+a { color: inherit; }
+img { display: block; }
+:focus-visible { outline: 3px solid var(--loud); outline-offset: 3px; }
+.small { font-size: var(--fs-s); color: var(--main-muted); }
+
+/* ---------- The stage: trailer image behind, curtain in front ---------- */
+/* The scrollbar is hidden (Lenis scrolls smoothly), so locking and unlocking scroll
+   never changes the page width. A visible scrollbar appearing would make everything jump. */
+.page { position: fixed; inset: 0; overflow-y: auto; overscroll-behavior: contain; background: var(--main); scrollbar-width: none; }
+.page::-webkit-scrollbar { display: none; }
+.page:not([data-open]) { overflow-y: hidden; }
+.stage { --side: clamp(20px, 5vw, 72px); position: relative; height: 100svh; min-height: 520px; overflow: hidden; isolation: isolate; color: var(--second-text); background: rgb(var(--shade)); }
+.stage-img { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; object-fit: cover; object-position: 40% 50%; }
+.shade { position: absolute; inset: 0; z-index: 1; background: linear-gradient(to top, rgba(var(--shade), 0.92) 0%, rgba(var(--shade), 0.6) 30%, rgba(var(--shade), 0) 62%); }
+.curtain { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; display: block; pointer-events: none; object-fit: cover; }
+@media (prefers-reduced-motion: no-preference) { .curtain { opacity: 0; } }
+
+/* Closed: title, date and buttons centred over the curtain */
+.cover-ui {
+  position: absolute; inset: 0; z-index: 3; padding: 0 20px clamp(40px, 10vh, 96px);
+  display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 16px; text-align: center;
+}
+.cover-ui[inert] { pointer-events: none; }
+.cover-shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgba(var(--shade), 0.9) 0%, rgba(var(--shade), 0.55) 35%, rgba(var(--shade), 0) 62%); }
+.cover-meta { color: var(--second-muted); }
+/* Learn more alone in the centre; the YouTube link sits quietly underneath it */
+.cover-actions { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.text-link {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 8px;
+  color: var(--second-muted); text-decoration: none; font-weight: 500; transition: color 0.2s;
+}
+.text-link:hover { color: var(--second-text); }
+.text-link svg { flex: none; width: 16px; height: 16px; transition: transform 0.2s; }
+.text-link:hover svg { transform: translate(2px, -2px); }
+
+/* Open: Back (top left), Play (centre) and the title (bottom left) on the stage */
+.open-ui { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.open-ui > * { pointer-events: auto; opacity: 0; }
+.open-ui[inert] > * { pointer-events: none; }
+/* .btn.back so it wins over the general .btn padding (which squeezed the arrow to a dot) */
+.btn.back { position: absolute; top: clamp(16px, 3vh, 28px); left: var(--side); width: 48px; height: 48px; min-height: 0; padding: 0; justify-content: center; }
+.stage-text {
+  position: absolute; left: var(--side); bottom: clamp(32px, 8vh, 80px); right: 20px;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 16px; text-align: left;
+}
+.open-ui > .big-play {
+  position: absolute; inset: 0; pointer-events: none;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+}
+.open-ui:not([inert]) > .big-play button { pointer-events: auto; }
+.big-play button {
+  width: 96px; height: 96px; border-radius: 50%; border: 0; cursor: pointer;
+  background: var(--loud); color: var(--on-loud); display: grid; place-items: center;
+  box-shadow: 0 0 0 10px rgba(245, 183, 49, 0.25), 0 12px 40px rgba(var(--shade), 0.45);
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+.big-play button:hover { transform: scale(1.06); box-shadow: 0 0 0 16px rgba(245, 183, 49, 0.22), 0 12px 40px rgba(var(--shade), 0.45); }
+.big-play svg { margin-left: 5px; }
+.note { color: var(--second-text); background: rgba(var(--shade), 0.55); padding: 6px 14px; border-radius: 999px; white-space: nowrap; }
+.note:empty { display: none; }
+
+h1, .stage-text h2 { font-family: var(--display); font-weight: 800; font-size: var(--fs-display); line-height: 0.95; }
+.word { display: inline-block; overflow: hidden; vertical-align: top; padding: 0.06em 0; margin: 0 0.11em; }
+.word > span { display: inline-block; }
+
+/* Playing: the stage becomes a 16:9 player */
+.stage.is-playing { display: grid; place-items: center; padding: 88px var(--side) 32px; }
+.player { position: relative; z-index: 1; width: min(100%, calc((100svh - 140px) * 16 / 9)); aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; background: #000; }
+.player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 22px;
+  border-radius: 999px; border: 1.5px solid var(--main-line); background: transparent;
+  font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; color: inherit;
+  transition: background-color 0.25s, border-color 0.25s, transform 0.25s;
+}
+.btn:hover { border-color: currentColor; }
+.btn svg { flex: none; }
+.btn.primary { background: var(--loud); border-color: var(--loud); color: var(--on-loud); }
+.btn.primary:hover { background: var(--loud-hover); border-color: var(--loud-hover); transform: translateY(-1px); }
+.btn.light { border-color: rgba(255, 244, 238, 0.55); background: rgba(var(--shade), 0.3); color: var(--second-text); }
+
+/* ---------- Film page content (60%) ---------- */
+.content {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 24px; text-align: left;
+  padding: clamp(40px, 7vw, 80px) clamp(20px, 5vw, 72px) clamp(48px, 8vw, 96px); max-width: 900px;
+}
+/* Runtime, language, subtitles, premiere: label above value, in columns */
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 32px; margin: 0; width: 100%; max-width: 760px; }
+.facts dt { font-size: var(--fs-s); color: var(--main-muted); }
+.facts dd { margin: 2px 0 0; font-weight: 500; }
+@media (min-width: 700px) { .facts { grid-template-columns: repeat(4, minmax(0, max-content)); column-gap: 56px; } }
+.story { max-width: 60ch; font-size: var(--fs-l); line-height: 1.45; }
+.links { display: flex; flex-wrap: wrap; gap: 10px; }
+.links .btn { color: var(--main-text); }
+
+/* ---------- Credits (30%) ---------- */
+.credits { background: var(--second); color: var(--second-text); padding: clamp(40px, 7vw, 80px) clamp(20px, 5vw, 72px) 40px; }
+.credits .inner { display: flex; flex-direction: column; gap: 20px; max-width: 1000px; text-align: left; }
+.credits h3 { font-family: var(--display); font-weight: 700; font-size: var(--fs-l); line-height: 1.2; }
+.credits dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 24px; margin: 0; }
+.credits dt { font-size: var(--fs-s); color: var(--second-muted); }
+.credits dd { margin: 2px 0 0; }
+.credits .small { color: var(--second-muted); padding-top: 16px; }
+
+@media (min-width: 900px) {
+  .credits dl { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
