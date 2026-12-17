@@ -60,6 +60,9 @@ export default function App() {
   const [open, setOpen] = useState(false)
   const [playing, setPlaying] = useState(false)
   const [note, setNote] = useState('')
+  // The stage photo stays hidden until the curtain is fully drawn over it,
+  // otherwise it flashes for a moment while the curtain image is still loading.
+  const [ready, setReady] = useState(false)
 
   // ---------- 1. Intro: curtain fades up once the image is drawn, title rises, then buttons ----------
   useLayoutEffect(() => {
@@ -69,6 +72,7 @@ export default function App() {
         .fromTo('.curtain', { opacity: 0 }, { opacity: 1, duration: 1.6, ease: 'power2.out' })
         .from('.cover-ui .word > span', { yPercent: 110, duration: 1, stagger: 0.08 }, 0.4)
         .from('.cover-meta, .cover-actions', { y: 16, opacity: 0, duration: 0.8, stagger: 0.12 }, 0.9)
+        .call(() => setReady(true), null, 1.6)
       const fallback = setTimeout(() => intro.current?.play(), 3000)
       return () => clearTimeout(fallback)
     }, root)
@@ -118,6 +122,7 @@ export default function App() {
   const openCurtain = async () => {
     if (busy.current) return
     busy.current = true
+    setReady(true)
     const q = reduced()
     gsap.to('.cover-ui', { opacity: 0, y: -12, duration: q ? 0 : 0.35, ease: 'power2.in' })
     setOpen(true)
@@ -155,7 +160,7 @@ export default function App() {
   const play = () => (film.trailerId ? setPlaying(true) : setNote(film.trailerSoon))
 
   return (
-    <div ref={root} className="app">
+    <div ref={root} className="app" data-ready={ready ? '' : undefined}>
       <main ref={page} className="page" data-open={open ? '' : undefined}>
         <div>
           {/* ---------- The stage: trailer behind, curtain in front ---------- */}
@@ -181,7 +186,7 @@ export default function App() {
               ref={curtain}
               src="./hero.jpg"
               alt="Boys run across the pink rooftops of Jaipur, reaching for kites cut loose in the sunset sky, printed on a stage curtain"
-              onReady={() => intro.current?.play()}
+              onReady={() => { intro.current?.play(); if (reduced()) setReady(true) }}
             />
 
             {/* Shown while the curtain is closed: centred, like a theatre programme */}

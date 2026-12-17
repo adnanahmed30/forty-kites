@@ -43,7 +43,8 @@ img { display: block; }
 .page::-webkit-scrollbar { display: none; }
 .page:not([data-open]) { overflow-y: hidden; }
 .stage { --side: clamp(20px, 5vw, 72px); position: relative; height: 100svh; min-height: 520px; overflow: hidden; isolation: isolate; color: var(--second-text); background: rgb(var(--shade)); }
-.stage-img { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; object-fit: cover; object-position: 40% 50%; }
+.stage-img { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; object-fit: cover; object-position: 40% 50%; visibility: hidden; }
+.app[data-ready] .stage-img { visibility: visible; }
 .shade { position: absolute; inset: 0; z-index: 1; background: linear-gradient(to top, rgba(var(--shade), 0.92) 0%, rgba(var(--shade), 0.6) 30%, rgba(var(--shade), 0) 62%); }
 .curtain { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; display: block; pointer-events: none; object-fit: cover; }
 @media (prefers-reduced-motion: no-preference) { .curtain { opacity: 0; } }
