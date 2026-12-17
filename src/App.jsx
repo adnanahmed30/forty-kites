@@ -217,7 +217,7 @@ export default function App() {
                   {/* The stage is the screen: one big Play button in the middle */}
                   <div className="big-play">
                     <button ref={playBtn} type="button" onClick={play} aria-label="Play trailer">
-                      <svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor" /></svg>
+                      <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor" /></svg>
                     </button>
                     <p className="note" aria-live="polite">{note}</p>
                   </div>

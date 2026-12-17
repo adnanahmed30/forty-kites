@@ -83,13 +83,14 @@ img { display: block; }
 }
 .open-ui:not([inert]) > .big-play button { pointer-events: auto; }
 .big-play button {
-  width: 96px; height: 96px; border-radius: 50%; border: 0; cursor: pointer;
+  width: 72px; height: 72px; border-radius: 50%; border: 0; cursor: pointer;
   background: var(--loud); color: var(--on-loud); display: grid; place-items: center;
-  box-shadow: 0 0 0 10px rgba(245, 183, 49, 0.25), 0 12px 40px rgba(var(--shade), 0.45);
+  box-shadow: 0 0 0 7px rgba(245, 183, 49, 0.25), 0 10px 32px rgba(var(--shade), 0.45);
   transition: transform 0.25s, box-shadow 0.25s;
 }
-.big-play button:hover { transform: scale(1.06); box-shadow: 0 0 0 16px rgba(245, 183, 49, 0.22), 0 12px 40px rgba(var(--shade), 0.45); }
-.big-play svg { margin-left: 5px; }
+.big-play button:hover { transform: scale(1.06); box-shadow: 0 0 0 12px rgba(245, 183, 49, 0.22), 0 10px 32px rgba(var(--shade), 0.45); }
+.big-play svg { margin-left: 3px; }
+@media (max-width: 600px) { .big-play button { width: 64px; height: 64px; } }
 .note { color: var(--second-text); background: rgba(var(--shade), 0.55); padding: 6px 14px; border-radius: 999px; white-space: nowrap; }
 .note:empty { display: none; }
 
