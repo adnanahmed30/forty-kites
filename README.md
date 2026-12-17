@@ -41,7 +41,7 @@ Then upload the `dist` folder to any static host (Netlify, Vercel).
 
 Everything about the film is in the `film` object at the top of `src/App.jsx`: title, premiere date, facts, story, trailer ID, links and credits. Paste a YouTube video ID into `trailerId` to enable the trailer.
 
-The two images are `public/hero.jpg` (the curtain) and `public/poster.jpg` (the stage), each with a 960px version.
+The two images are `public/hero.jpg` (the curtain) and `public/poster.jpg` (the stage), each with a 960px version. Phones and other tall screens use the portrait versions, `public/hero-tall.jpg` and `public/poster-tall.jpg`.
 
 ## Files
 

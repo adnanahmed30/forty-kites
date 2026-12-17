@@ -35,6 +35,19 @@ const PEEK = 0.05
 
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
+// Phones (and any screen taller than it is wide) get the tall versions of the pictures
+const TALL = '(max-aspect-ratio: 1/1)'
+function useTallScreen() {
+  const [tall, setTall] = useState(() => window.matchMedia(TALL).matches)
+  useEffect(() => {
+    const mq = window.matchMedia(TALL)
+    const onChange = () => setTall(mq.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
+  return tall
+}
+
 const Arrow = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M7 17L17 7M8 7h9v9" />
@@ -63,6 +76,8 @@ export default function App() {
   // The stage photo stays hidden until the curtain is fully drawn over it,
   // otherwise it flashes for a moment while the curtain image is still loading.
   const [ready, setReady] = useState(false)
+  const tall = useTallScreen()
+  const pendingClose = useRef(false)
 
   // ---------- 1. Intro: curtain fades up once the image is drawn, title rises, then buttons ----------
   useLayoutEffect(() => {
@@ -102,10 +117,30 @@ export default function App() {
   // Esc closes the curtain again
   useEffect(() => {
     if (!open) return undefined
-    const onKey = (e) => { if (e.key === 'Escape') closeCurtain() }
+    const onKey = (e) => { if (e.key === 'Escape') goBack() }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // The browser's and the phone's Back button close the curtain first; only the next Back leaves the site.
+  // Opening the curtain adds one history entry, so Back pops that entry instead of leaving.
+  const actions = useRef({})
+  useEffect(() => {
+    history.scrollRestoration = 'manual'
+    // After a reload the page always starts closed, so drop a leftover "open" entry
+    if (history.state?.curtain) history.replaceState(null, '')
+    const onPop = (e) => {
+      const a = actions.current
+      if (a.open && !e.state?.curtain) {
+        if (busy.current) pendingClose.current = true
+        else a.closeCurtain()
+      } else if (!a.open && e.state?.curtain) {
+        a.openCurtain({ addHistory: false }) // Forward button
+      }
+    }
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
 
   // Once the closed-curtain buttons are usable again, put focus back on Learn more
   useEffect(() => {
@@ -119,9 +154,10 @@ export default function App() {
   }, [open])
 
   // ---------- 3. Learn more: the words step aside, then the curtains part ----------
-  const openCurtain = async () => {
+  const openCurtain = async ({ addHistory = true } = {}) => {
     if (busy.current) return
     busy.current = true
+    if (addHistory) history.pushState({ curtain: true }, '')
     setReady(true)
     const q = reduced()
     gsap.to('.cover-ui', { opacity: 0, y: -12, duration: q ? 0 : 0.35, ease: 'power2.in' })
@@ -134,6 +170,14 @@ export default function App() {
     if (film.trailerId) setPlaying(true)
     else playBtn.current?.focus({ preventScroll: true })
     busy.current = false
+    // Back was pressed while the curtains were still opening
+    if (pendingClose.current) { pendingClose.current = false; closeCurtain() }
+  }
+
+  // The on-page Back button and Esc go through the browser history, same as the browser's Back button
+  function goBack() {
+    if (history.state?.curtain) history.back()
+    else closeCurtain()
   }
 
   // ---------- 4. Back: scroll to the top, then the curtains close ----------
@@ -159,6 +203,9 @@ export default function App() {
 
   const play = () => (film.trailerId ? setPlaying(true) : setNote(film.trailerSoon))
 
+  // Keep the history listener pointed at the latest open/close functions
+  useEffect(() => { actions.current = { openCurtain, closeCurtain, open } })
+
   return (
     <div ref={root} className="app" data-ready={ready ? '' : undefined}>
       <main ref={page} className="page" data-open={open ? '' : undefined}>
@@ -176,15 +223,18 @@ export default function App() {
               </div>
             ) : (
               <>
-                <img className="stage-img" src="./poster.jpg" srcSet="./poster-960.jpg 960w, ./poster.jpg 1672w" sizes="100vw"
-                  alt={open ? 'Bablu laughs as he flies a huge patchwork kite over the rooftops of Jaipur at sunset' : ''} />
+                <picture>
+                  <source media={TALL} srcSet="./poster-tall.jpg" />
+                  <img className="stage-img" src="./poster.jpg" srcSet="./poster-960.jpg 960w, ./poster.jpg 1672w" sizes="100vw"
+                    alt={open ? 'Bablu laughs as he flies a huge patchwork kite over the rooftops of Jaipur at sunset' : ''} />
+                </picture>
                 <div className="shade" />
               </>
             )}
 
             <Curtain
               ref={curtain}
-              src="./hero.jpg"
+              src={tall ? './hero-tall.jpg' : './hero.jpg'}
               alt="Boys run across the pink rooftops of Jaipur, reaching for kites cut loose in the sunset sky, printed on a stage curtain"
               onReady={() => { intro.current?.play(); if (reduced()) setReady(true) }}
             />
@@ -196,10 +246,12 @@ export default function App() {
               <p className="cover-meta">Premieres {film.premiere}</p>
               <div className="cover-actions">
                 <button
-                  ref={learnBtn} className="btn primary" type="button" onClick={openCurtain}
+                  ref={learnBtn} className="btn primary" type="button" onClick={() => openCurtain()}
                   onPointerEnter={(e) => { if (e.pointerType === 'mouse') peek(PEEK) }}
-                  onPointerLeave={(e) => { if (e.pointerType === 'mouse') peek(0) }}
+                  onPointerLeave={() => peek(0)}
                   onPointerDown={(e) => { if (e.pointerType !== 'mouse') peek(PEEK) }}
+                  onPointerUp={(e) => { if (e.pointerType !== 'mouse') peek(0) }}
+                  onPointerCancel={() => peek(0)}
                   onFocus={(e) => { if (!quietFocus.current && e.target.matches(':focus-visible')) peek(PEEK) }}
                   onBlur={() => peek(0)}
                 >Learn more</button>
@@ -209,7 +261,7 @@ export default function App() {
 
             {/* Shown once the curtain is open */}
             <div className="open-ui" inert={!open}>
-              <button ref={backBtn} className="btn light back" type="button" onClick={closeCurtain} aria-label="Back to the curtain">
+              <button ref={backBtn} className="btn light back" type="button" onClick={goBack} aria-label="Back to the curtain">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6" /></svg>
               </button>
               {!playing && (
